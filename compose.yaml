@@ -1,0 +1,27 @@
+services:
+  laravel:
+    build:
+      context: ./laravel
+    ports:
+      - "8080:8000"
+    environment:
+      APP_NAME: "Laravel Rust Demo"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+      RUST_SERVICE_URL: http://rust:3000
+    depends_on:
+      rust:
+        condition: service_healthy
+    restart: unless-stopped
+  rust:
+    build:
+      context: ./rust
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/processor", "--healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
